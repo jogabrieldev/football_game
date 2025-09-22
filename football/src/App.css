@@ -1,0 +1,18 @@
+/* Estilo global ou no seu CSS */
+html, body, #root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.container_canvas {
+  width: 100%;
+  height: 100%;
+  position: relative; /* Para posicionar botão sobre o canvas se quiser */
+}
+
+canvas {
+  display: block; /* Remove scrollbars do canvas */
+}
