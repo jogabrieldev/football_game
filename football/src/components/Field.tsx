@@ -1,75 +1,76 @@
-import React, { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
-
 import Goal from "./Goal";
 
-const Field: React.FC = () => {
+export default function Field() {
   const texture = useMemo(() => {
-    const sizeX = 800;
-    const sizeY = 400;
     const canvas = document.createElement("canvas");
-    canvas.width = sizeX;
-    canvas.height = sizeY;
+    canvas.width = 1200;
+    canvas.height = 600;
     const ctx = canvas.getContext("2d")!;
 
-    // Fundo verde
-    ctx.fillStyle = "#2c7a2c";
-    ctx.fillRect(0, 0, sizeX, sizeY);
+    const grass = ctx.createLinearGradient(0, 0, 0, 600);
+    grass.addColorStop(0, "#25783a");
+    grass.addColorStop(0.5, "#319447");
+    grass.addColorStop(1, "#216c35");
+    ctx.fillStyle = grass;
+    ctx.fillRect(0, 0, 1200, 600);
 
-    // Linhas brancas
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 8;
+    for (let stripe = 0; stripe < 12; stripe++) {
+      ctx.fillStyle = stripe % 2 === 0 ? "#ffffff09" : "#001f0b0d";
+      ctx.fillRect(stripe * 100, 0, 100, 600);
+    }
 
-    // Linha central
+    // Pequenas variações dão ao gramado uma aparência orgânica.
+    for (let index = 0; index < 4200; index++) {
+      const x = (index * 73) % 1200;
+      const y = (index * 151) % 600;
+      ctx.fillStyle = index % 3 === 0 ? "#b8e6a00d" : "#052b120d";
+      ctx.fillRect(x, y, 1, 3);
+    }
+
+    ctx.strokeStyle = "#f4f7ed";
+    ctx.fillStyle = "#f4f7ed";
+    ctx.lineWidth = 7;
+    ctx.strokeRect(7, 7, 1186, 586);
     ctx.beginPath();
-    ctx.moveTo(sizeX / 2, 0);
-    ctx.lineTo(sizeX / 2, sizeY);
+    ctx.moveTo(600, 7);
+    ctx.lineTo(600, 593);
     ctx.stroke();
-
-    // Círculo central
-    const centerRadius = 50;
     ctx.beginPath();
-    ctx.arc(sizeX / 2, sizeY / 2, centerRadius, 0, Math.PI * 2);
+    ctx.arc(600, 300, 92, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(600, 300, 6, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Área do gol (lado direito)
-    const goalAreaWidth = 80;
-    const goalAreaHeight = 140;
-    ctx.strokeRect(
-      sizeX - goalAreaWidth,
-      (sizeY - goalAreaHeight) / 2,
-      goalAreaWidth,
-      goalAreaHeight
-    );
+    // Áreas, pequenas áreas e marcas do pênalti nos dois lados.
+    ctx.strokeRect(7, 145, 200, 310);
+    ctx.strokeRect(7, 220, 76, 160);
+    ctx.strokeRect(993, 145, 200, 310);
+    ctx.strokeRect(1117, 220, 76, 160);
+    ctx.beginPath();
+    ctx.arc(150, 300, 6, 0, Math.PI * 2);
+    ctx.arc(1050, 300, 6, 0, Math.PI * 2);
+    ctx.fill();
 
-    return new THREE.CanvasTexture(canvas);
+    const result = new THREE.CanvasTexture(canvas);
+    result.colorSpace = THREE.SRGBColorSpace;
+    result.anisotropy = 8;
+    return result;
   }, []);
+
+  useEffect(() => () => texture.dispose(), [texture]);
 
   return (
     <group>
-      {/* Campo */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[60, 30]} />
-        <meshStandardMaterial
-          map={texture}
-          side={THREE.DoubleSide}
-          emissive="#28bb1aff"
-          emissiveIntensity={0.3}
-        />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[60, 30, 1, 1]} />
+        <meshStandardMaterial map={texture} roughness={0.96} metalness={0} />
       </mesh>
-
-      {/* Gol centralizado no fim do campo (lado direito) */}
-      <group position={[21, 0.7, 0]} rotation={[0, -Math.PI / 2, 0]}>
+      <group position={[29.5, 0.1, 0]} rotation={[0, -Math.PI / 2, 0]}>
         <Goal />
       </group>
-
-      {/* Bola posicionada na marca do pênalti */}
-      <mesh position={[20, 0.3, 0]}>
-        <sphereGeometry args={[0.5, 32, 32]} />
-        <meshStandardMaterial color="white" metalness={0.3} roughness={0.2} />
-      </mesh>
     </group>
   );
-};
-
-export default Field;
+}

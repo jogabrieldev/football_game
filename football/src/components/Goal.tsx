@@ -1,66 +1,51 @@
-
-import React, { useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
-interface GoalProps {
-  onGoal?: () => void;
-}
+const Tube = ({ position, height, rotation = [0, 0, 0] }: {
+  position: [number, number, number];
+  height: number;
+  rotation?: [number, number, number];
+}) => (
+  <mesh position={position} rotation={rotation} castShadow>
+    <cylinderGeometry args={[0.13, 0.13, height, 24]} />
+    <meshPhysicalMaterial color="#fff" roughness={0.22} metalness={0.05} clearcoat={0.8} />
+  </mesh>
+);
 
-const Goal: React.FC<GoalProps> = ({onGoal}) => {
-    const netRef = useRef<THREE.Mesh>(null);
-  const [swing, setSwing] = useState(0); // valor da oscilação
-  const [active, setActive] = useState(false);
+const NetMaterial = () => (
+  <meshStandardMaterial color="#eaf4ff" wireframe transparent opacity={0.5} side={THREE.DoubleSide} />
+);
 
-  // Trigger para balançar a rede
-  const triggerNet = () => {
-    setSwing(0.5);
-    setActive(true);
-    if (onGoal) onGoal();
-  };
-
-  useFrame((state, delta) => {
-    if (active && netRef.current) {
-      // decresce a oscilação gradualmente
-      setSwing((prev) => Math.max(prev - delta * 2, 0));
-
-      // aplica o balanço
-      netRef.current.rotation.z = Math.sin(state.clock.elapsedTime * 10) * swing;
-
-      if (swing <= 0) setActive(false);
-    }
-  });
+export default function Goal() {
   return (
     <group>
-      {/* Trave superior */}
-      <mesh position={[0, 4, 0]}>
-        <boxGeometry args={[8, 0.2, 0.2]} />
-        <meshStandardMaterial color="white" />
-      </mesh>
+      <Tube position={[0, 4, 0]} height={8} rotation={[0, 0, Math.PI / 2]} />
+      <Tube position={[-4, 2, 0]} height={4} />
+      <Tube position={[4, 2, 0]} height={4} />
+      <Tube position={[-4, 0.12, -1.1]} height={2.2} rotation={[Math.PI / 2, 0, 0]} />
+      <Tube position={[4, 0.12, -1.1]} height={2.2} rotation={[Math.PI / 2, 0, 0]} />
+      <Tube position={[-4, 2, -2.2]} height={4} />
+      <Tube position={[4, 2, -2.2]} height={4} />
 
-      {/* Traves laterais (base no chão) */}
-      <mesh position={[-4, 2, 0]}>
-        <boxGeometry args={[0.2, 4, 0.2]} />
-        <meshStandardMaterial color="white" />
+      <mesh position={[0, 2, -2.2]}>
+        <planeGeometry args={[8, 4, 24, 14]} />
+        <NetMaterial />
       </mesh>
-      <mesh position={[4, 2, 0]}>
-        <boxGeometry args={[0.2, 4, 0.2]} />
-        <meshStandardMaterial color="white" />
+      <mesh position={[0, 0.08, -1.1]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[8, 2.2, 24, 8]} />
+        <NetMaterial />
       </mesh>
-
-      {/* Rede alinhada ao chão */}
-      <mesh position={[0, 2, -0.25]}>
-        <planeGeometry args={[8, 4, 16, 8]} />
-        <meshStandardMaterial
-          color="white"
-          wireframe
-          transparent
-          opacity={0.5}
-        />
+      <mesh position={[0, 4, -1.1]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[8, 2.2, 24, 8]} />
+        <NetMaterial />
       </mesh>
-          <mesh onClick={triggerNet}></mesh>
+      <mesh position={[-4, 2, -1.1]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[2.2, 4, 8, 14]} />
+        <NetMaterial />
+      </mesh>
+      <mesh position={[4, 2, -1.1]} rotation={[0, Math.PI / 2, 0]}>
+        <planeGeometry args={[2.2, 4, 8, 14]} />
+        <NetMaterial />
+      </mesh>
     </group>
   );
-};
- export default Goal
-
+}

@@ -1,18 +1,184 @@
-/* Estilo global ou no seu CSS */
-html, body, #root {
-  margin: 0;
-  padding: 0;
+.game-shell {
+  width: 100%;
+  height: 100%;
+  background: #071426;
+}
+
+.game-stage {
+  position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  isolation: isolate;
 }
 
-.container_canvas {
-  width: 100%;
-  height: 100%;
-  position: relative; /* Para posicionar botão sobre o canvas se quiser */
+.game-stage canvas {
+  display: block;
 }
 
-canvas {
-  display: block; /* Remove scrollbars do canvas */
+.hud {
+  position: absolute;
+  z-index: 3;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  left: max(16px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #ffffff;
+  text-shadow: 0 2px 12px #000000;
+  pointer-events: none;
+}
+
+.brand {
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.score {
+  padding: 8px 13px;
+  border: 1px solid #ffffff38;
+  border-radius: 99px;
+  background: #06101fc7;
+  backdrop-filter: blur(8px);
+}
+
+.score strong {
+  color: #5cff88;
+}
+
+.swipe-zone {
+  position: absolute;
+  z-index: 4;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  place-items: end center;
+  width: min(92vw, 720px);
+  height: min(38vh, 310px);
+  padding: 16px;
+  color: #dbeafe;
+  font-weight: 700;
+  text-align: center;
+  user-select: none;
+  cursor: ns-resize;
+  touch-action: none;
+  border: 1px dashed #ffffff2b;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 100%, #21c76526, transparent 65%);
+  transform: translateX(-50%);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.swipe-zone span {
+  padding: 10px 18px;
+  border: 1px solid #ffffff2e;
+  border-radius: 999px;
+  background: #06101fbb;
+  box-shadow: 0 8px 30px #00000055;
+  backdrop-filter: blur(8px);
+}
+
+.swipe-zone.is-dragging {
+  border-color: #5cff88;
+  transform: translateX(-50%) scale(1.02);
+}
+
+.confetti {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti i {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: 10px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--color);
+  animation: confetti-fall var(--duration) var(--delay) cubic-bezier(0.2, 0.7, 0.35, 1) forwards;
+}
+
+.confetti i:nth-child(3n) {
+  width: 14px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.confetti strong {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  color: #ffffff;
+  font-size: clamp(2.5rem, 10vw, 7rem);
+  font-weight: 1000;
+  font-style: italic;
+  letter-spacing: 0.04em;
+  text-shadow: 0 4px 0 #159447, 0 8px 30px #000000;
+  transform: translate(-50%, -50%) scale(0);
+  animation: goal-pop 1.5s 0.1s ease-out forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, -5vh, 0) rotate(0);
+  }
+
+  100% {
+    opacity: 0.85;
+    transform: translate3d(var(--drift), 110vh, 0) rotate(900deg);
+  }
+}
+
+@keyframes goal-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0) rotate(-8deg);
+  }
+
+  35% {
+    transform: translate(-50%, -50%) scale(1.15) rotate(2deg);
+  }
+
+  60% {
+    transform: translate(-50%, -50%) scale(1) rotate(0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+}
+
+@media (min-width: 900px) {
+  .game-shell {
+    padding: 24px;
+  }
+
+  .game-stage {
+    max-width: 1400px;
+    margin: auto;
+    border: 1px solid #ffffff12;
+    border-radius: 28px;
+    box-shadow: 0 25px 80px #00000099;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .swipe-zone {
+    right: 18px;
+    bottom: 18px;
+    left: auto;
+    width: 42vw;
+    height: 150px;
+    transform: none;
+  }
+
+  .swipe-zone.is-dragging {
+    transform: scale(1.02);
+  }
 }
